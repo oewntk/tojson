@@ -24,7 +24,6 @@ class CoreModelConsumer(
     val generated: Boolean = false,
     jsonMethod: JsonMethod = JsonMethod.JSON_ELEMENT,
     prettyPrint: Boolean = true,
-    val leaveRedundantRelation: Boolean = false,
     private val verbose: Boolean = false,
 ) : Consumer<CoreModel> {
 
@@ -32,14 +31,14 @@ class CoreModelConsumer(
 
     private fun jsonCoreModel(model: CoreModel, dir: File) {
         if (split) {
-            model.toSplitOEWNData(generated = generated, leaveRedundantRelation = leaveRedundantRelation)
+            model.toSplitOEWNData(generated = generated)
                 .forEach { (serializable, file) ->
                     if (verbose) Tracing.psInfo.printf("[File] %s%n", file)
                     val content = json.encodeToString(serializable)
                     File(dir, "$file.$fileext").writeText(content)
                 }
         } else {
-            val (lexSerializable, synsetSerializable) = model.toOneOEWNData(leaveRedundantRelation = leaveRedundantRelation)
+            val (lexSerializable, synsetSerializable) = model.toOneOEWNData()
             val data = if (bag) {
                 lexSerializable + synsetSerializable
             } else {
